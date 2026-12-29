@@ -418,6 +418,10 @@ fn sicherheit() -> (Sicherheit, Vec<String>) {
         s.virenschutz.push(Virenschutz { name: sauber(v.name), aktiv: z >> 12 & 0xF == 1, aktuell: z & 0xF0 == 0 });
     }
     luecken.append(&mut q.luecken);
+    // Windows Server führt die Liste nicht. Das heißt nicht, dass kein Schutz läuft.
+    if s.virenschutz.is_empty() && luecken.is_empty() {
+        luecken.push("Virenschutz".into());
+    }
     // Fehlt diese Liste, gilt einfach die Windows-Firewall.
     let fremd = q.fragen::<Schutz>("", "SELECT displayName, productState FROM FirewallProduct");
     s.firewall_fremd = fremd.into_iter().find(|f| f.zustand.unwrap_or(0) >> 12 & 0xF == 1).map(|f| sauber(f.name));

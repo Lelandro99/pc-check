@@ -16,7 +16,7 @@ jobs:
   testen:
     runs-on: windows-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - run: rustup toolchain install stable --profile minimal --component clippy,rustfmt && rustup default stable
       - run: cargo fmt --check
       - run: cargo clippy --locked --all-targets -- -D warnings
@@ -25,7 +25,7 @@ jobs:
   bauen:
     runs-on: windows-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - run: rustup toolchain install stable --profile minimal && rustup default stable
       - run: cargo build --locked --release
       - name: Auf diesem Rechner ausprobieren und Beispielbericht schreiben
@@ -40,15 +40,15 @@ jobs:
           $summe = (Get-FileHash $exe -Algorithm SHA256).Hash.ToLower()
           Set-Content paket/pc-check.exe.sha256 "$summe  pc-check.exe"
           Get-Content paket/pc-check.exe.sha256
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: programm
           path: paket
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: probelauf
           path: probelauf.html
-      - uses: actions/upload-pages-artifact@v3
+      - uses: actions/upload-pages-artifact@v5
         with:
           path: seite
 
@@ -62,8 +62,8 @@ jobs:
     env:
       GH_TOKEN: ${{ github.token }}
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/download-artifact@v4
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
         with:
           name: programm
           path: paket
@@ -86,4 +86,4 @@ jobs:
       url: ${{ steps.pages.outputs.page_url }}
     steps:
       - id: pages
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@v5

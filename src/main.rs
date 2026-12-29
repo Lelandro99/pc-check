@@ -142,7 +142,7 @@ fn ausfuehren(a: Angaben) -> Result<(), String> {
     let pfad = speichern(a.ziel.as_deref(), w.zeit, &bericht::schreiben(&w, &befunde))?;
     println!("\n{}\n", bericht::urteil(&befunde));
     for b in befunde.iter().filter(|b| b.stufe > Stufe::Gut) {
-        println!("  - {}", b.titel);
+        println!("  - {}: {}", bericht::klasse(b.stufe).1, b.titel);
     }
     println!("\nBericht: {}", pfad.display());
     if !a.nicht_oeffnen && !oeffnen(&pfad) {

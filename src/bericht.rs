@@ -17,7 +17,7 @@ pub fn urteil(befunde: &[Befund]) -> String {
     }
 }
 
-fn klasse(s: Stufe) -> (&'static str, &'static str) {
+pub fn klasse(s: Stufe) -> (&'static str, &'static str) {
     match s {
         Stufe::Kritisch => ("kritisch", "Sofort"),
         Stufe::Warnung => ("warnung", "Prüfen"),
@@ -200,7 +200,9 @@ fn technik(w: &Werte) -> String {
     let r = &w.ram;
     let einbau = |r: &Riegel| {
         let soll = bewerten::nenntakt(&r.typ).filter(|t| *t > r.takt + 100).map(|t| format!(" (verkauft für {t})")).unwrap_or_default();
-        vec![r.platz.clone(), platz(r.bytes), format!("{} {}", r.hersteller, r.typ).trim().to_string(), format!("{} MT/s{soll}", r.takt)]
+        // Virtuelle Rechner nennen keinen Takt.
+        let takt = if r.takt > 0 { format!("{} MT/s{soll}", r.takt) } else { "unbekannt".into() };
+        vec![r.platz.clone(), platz(r.bytes), format!("{} {}", r.hersteller, r.typ).trim().to_string(), takt]
     };
     aus += &format!(
         "<h3>Arbeitsspeicher</h3>{}",
@@ -362,6 +364,14 @@ mod tests {
     fn leerer_bericht_geht_auch() {
         let w = Werte::default();
         assert!(schreiben(&w, &bewerten::alles(&w)).contains("Alles in Ordnung"));
+    }
+
+    #[test]
+    fn riegel_ohne_takt() {
+        let mut w = Werte::default();
+        w.ram.riegel = vec![Riegel { platz: "M0001".into(), bytes: 1 << 30, hersteller: String::new(), typ: String::new(), takt: 0 }];
+        let seite = schreiben(&w, &[]);
+        assert!(seite.contains("unbekannt") && !seite.contains("0 MT/s"));
     }
 
     #[test]
