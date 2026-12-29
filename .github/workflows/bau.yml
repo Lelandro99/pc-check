@@ -13,7 +13,7 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  bauen:
+  testen:
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4
@@ -21,6 +21,12 @@ jobs:
       - run: cargo fmt --check
       - run: cargo clippy --locked --all-targets -- -D warnings
       - run: cargo test --locked
+
+  bauen:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: rustup toolchain install stable --profile minimal && rustup default stable
       - run: cargo build --locked --release
       - name: Auf diesem Rechner ausprobieren und Beispielbericht schreiben
         run: |
@@ -49,7 +55,7 @@ jobs:
   # Steht in Cargo.toml eine neue Fassung, entsteht daraus ein Download.
   download:
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
-    needs: bauen
+    needs: [testen, bauen]
     runs-on: ubuntu-latest
     permissions:
       contents: write
