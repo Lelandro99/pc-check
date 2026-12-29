@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src 'self' data:">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PC-Check: Wie geht es deinem PC?</title>
+<meta name="description" content="Kostenloses Windows-Programm, das SSD-Gesundheit, Speicherplatz, Autostart, Treiber und Abstürze prüft und einen verständlichen Bericht schreibt.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%231a7146'/%3E%3Cpath d='M9 17l5 5 10-12' fill='none' stroke='%23fff' stroke-width='3.5'/%3E%3C/svg%3E">
+<style>
+:root { color-scheme: light dark; --grund: #eef1f3; --flaeche: #fff; --schrift: #15202a; --leise: #566572; --linie: #d5dce1; --knopf: #1a7146; --knopfschrift: #fff; --verweis: #1c5a9e; }
+@media (prefers-color-scheme: dark) { :root { --grund: #10161b; --flaeche: #182027; --schrift: #e4eaee; --leise: #9aa9b5; --linie: #2b3741; --knopf: #62cd94; --knopfschrift: #0c1a13; --verweis: #84b9f7; } }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--grund); color: var(--schrift); font: 1.0625rem/1.55 "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif; }
+main { max-width: 60rem; margin: 0 auto; padding: 3rem 1.25rem 4rem; }
+h1, h2, p, ul { margin: 0; }
+h1 { font-size: clamp(2rem, 6vw, 3.1rem); line-height: 1.12; letter-spacing: -.02em; font-weight: 680; text-wrap: balance; }
+h2 { font-size: 1.35rem; margin: 3rem 0 .8rem; }
+.name { color: var(--leise); margin-bottom: .5rem; }
+.einstieg { max-width: 40rem; margin-top: 1rem; font-size: 1.1875rem; }
+.wege { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem 1.5rem; margin: 1.75rem 0 .6rem; }
+.knopf { background: var(--knopf); color: var(--knopfschrift); font-weight: 650; padding: .8rem 1.4rem; border-radius: 8px; text-decoration: none; }
+.knopf:hover { filter: brightness(1.08); }
+a { color: var(--verweis); }
+a:focus-visible { outline: 3px solid var(--verweis); outline-offset: 3px; border-radius: 4px; }
+.klein { color: var(--leise); font-size: .9375rem; }
+.bild { display: block; margin-top: 2.25rem; border: 1px solid var(--linie); border-radius: 12px; overflow: hidden; }
+.bild img { display: block; width: 100%; height: auto; }
+ul { padding: 0; list-style: none; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 25rem), 1fr)); gap: 1rem 2.5rem; }
+li b { display: block; }
+li, .text { color: var(--leise); }
+li b, .text b { color: var(--schrift); }
+.text { max-width: 42rem; }
+.text + .text { margin-top: .7rem; }
+footer { margin-top: 3.5rem; padding-top: 1.25rem; border-top: 1px solid var(--linie); }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <p class="name">PC-Check für Windows 10 und 11</p>
+    <h1>Wie geht es deinem PC?</h1>
+    <p class="einstieg">Eine Datei starten, ein paar Sekunden warten, Bericht lesen. PC-Check zeigt, wie gesund deine SSD ist, was den PC bremst und worum du dich kümmern solltest.</p>
+    <p class="wege">
+      <a class="knopf" href="https://github.com/Lelandro99/pc-check/releases/latest/download/pc-check.exe">Herunterladen</a>
+      <a href="beispiel.html">Beispielbericht ansehen</a>
+      <a href="https://github.com/Lelandro99/pc-check">Quelltext</a>
+    </p>
+    <p class="klein">Kostenlos, unter 1 MB, keine Installation.</p>
+    <a class="bild" href="beispiel.html">
+      <picture>
+        <source srcset="bericht-dunkel.png" media="(prefers-color-scheme: dark)">
+        <img src="bericht-hell.png" width="1920" height="1840" alt="Beispielbericht mit der Überschrift „2 Dinge solltest du dir ansehen“, darunter Hinweise zu einer alten Festplatte, zum Speichertakt und zum Bildschirm">
+      </picture>
+    </a>
+  </header>
+
+  <h2>Das wird geprüft</h2>
+  <ul>
+    <li><b>SSDs und Festplatten</b>Restliche Lebensdauer, Temperatur, Betriebsstunden, geschriebene Daten, Fehler und alle SMART-Werte</li>
+    <li><b>Arbeitsspeicher</b>Größe, Belegung und ob er mit dem Takt läuft, für den er verkauft wurde</li>
+    <li><b>Grafikkarte und Bildschirme</b>Temperatur, Treiber, PCIe-Anbindung und ob die volle Bildrate eingestellt ist</li>
+    <li><b>Abstürze</b>Bluescreens, harte Abschaltungen und abgestürzte Programme der letzten 30 Tage</li>
+    <li><b>Autostart und Treiber</b>Was mit Windows startet und welche Geräte Probleme melden</li>
+    <li><b>Sicherheit</b>Virenschutz, Firewall, Secure Boot und Updates</li>
+  </ul>
+
+  <h2>Gut zu wissen</h2>
+  <p class="text"><b>Es wird nichts verändert und nichts verschickt.</b> PC-Check liest nur. Der Bericht liegt als Datei neben dem Programm und enthält keine Seriennummern, keinen Nutzernamen und keinen Rechnernamen.</p>
+  <p class="text"><b>Windows warnt beim ersten Start.</b> Das Programm ist neu und nicht signiert, denn ein Zertifikat kostet jedes Jahr Geld. Auf GitHub stehen der Quelltext und die Prüfsumme der Datei.</p>
+  <p class="text"><b>Windows fragt manchmal nach Administratorrechten.</b> Die Gesundheitswerte von SATA-Laufwerken gibt es nur damit. Wer ablehnt, bekommt den Bericht ohne diese Werte.</p>
+
+  <footer class="klein"><p><a href="https://github.com/Lelandro99/pc-check/issues">Fehler melden</a>. Freie Software unter der MIT-Lizenz.</p></footer>
+</main>
+</body>
+</html>

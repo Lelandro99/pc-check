@@ -1,0 +1,93 @@
+
+:root {
+  color-scheme: light dark;
+  --grund: #eef1f3; --flaeche: #fff; --schrift: #15202a; --leise: #566572; --linie: #d5dce1;
+  --kritisch: #b3201a; --warnung: #935400; --tipp: #1c5a9e; --gut: #1a7146; --belegt: #5a7186;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --grund: #10161b; --flaeche: #182027; --schrift: #e4eaee; --leise: #9aa9b5; --linie: #2b3741;
+    --kritisch: #ff8d83; --warnung: #f1b552; --tipp: #84b9f7; --gut: #62cd94; --belegt: #8ba2b6;
+  }
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--grund); color: var(--schrift); font: 1rem/1.5 "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif; }
+main { max-width: 60rem; margin: 0 auto; padding: 2.5rem 1.25rem 4rem; }
+h1, h2, h3, p, ul, dl, dd { margin: 0; }
+h1, h2, h3 { line-height: 1.25; text-wrap: balance; }
+h1 { font-size: clamp(1.75rem, 5vw, 2.6rem); font-weight: 650; letter-spacing: -.015em; margin: .35rem 0 .6rem; }
+h2 { font-size: 1.25rem; font-weight: 650; margin-bottom: .9rem; }
+h3 { font-size: 1rem; font-weight: 650; }
+.kopf p { color: var(--leise); }
+.beispiel { background: var(--schrift); color: var(--grund); padding: .5rem .9rem; border-radius: 6px; margin-bottom: 1.75rem; width: fit-content; }
+section { margin-top: 2.75rem; }
+section > p { color: var(--leise); margin-bottom: .75rem; max-width: 46rem; }
+
+.befunde { list-style: none; padding: 0; background: var(--flaeche); border: 1px solid var(--linie); border-radius: 10px; }
+.befunde li { display: grid; grid-template-columns: 5.5rem 1fr; gap: 1rem; padding: 1rem 1.25rem; }
+.befunde li + li { border-top: 1px solid var(--linie); }
+.befunde p { color: var(--leise); max-width: 42rem; margin-top: .15rem; }
+.befunde + h2 { margin-top: 2.25rem; }
+.marke { font-size: .875rem; font-weight: 650; padding-top: .1rem; }
+.kritisch .marke { color: var(--kritisch); }
+.warnung .marke { color: var(--warnung); }
+.tipp .marke { color: var(--tipp); }
+.haken { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 26rem), 1fr)); gap: .45rem 2rem; }
+.haken li { padding-left: 1.6rem; position: relative; }
+.haken li::before { content: "✓"; position: absolute; left: 0; color: var(--gut); font-weight: 700; }
+.haken span { color: var(--leise); }
+
+.laufwerk { background: var(--flaeche); border: 1px solid var(--linie); border-radius: 10px; padding: 1.25rem; }
+.laufwerk + .laufwerk { margin-top: 1rem; }
+.laufwerk header { display: flex; justify-content: space-between; gap: 1rem; margin-bottom: .9rem; }
+.laufwerk header p, .laufwerk > p { color: var(--leise); }
+.laufwerk h3 { font-size: 1.125rem; }
+.zustand { text-align: right; flex: none; }
+.zustand strong { display: block; font-size: 1.5rem; line-height: 1.2; font-weight: 650; }
+.zustand small { color: var(--leise); font-size: .875rem; }
+.zustand.kritisch strong { color: var(--kritisch); }
+.zustand.warnung strong { color: var(--warnung); }
+.zustand.tipp strong, .zustand.gut strong { color: var(--gut); }
+
+.balken { height: .6rem; border-radius: 99px; background: var(--linie); overflow: hidden; }
+.balken i { display: block; height: 100%; border-radius: 99px; background: var(--gut); }
+.balken.belegt i { background: var(--belegt); }
+.balken.warnung i { background: var(--warnung); }
+.balken.kritisch i { background: var(--kritisch); }
+.platz + .platz { margin-top: 1.1rem; }
+.platz p { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 1rem; margin-bottom: .35rem; }
+.platz span { color: var(--leise); }
+
+dl { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 13rem), 1fr)); gap: .9rem 1.5rem; }
+.balken + dl { margin-top: 1.1rem; }
+dt { color: var(--leise); font-size: .875rem; }
+dd { overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
+section > h3 { margin: 1.75rem 0 .6rem; padding-top: 1.25rem; border-top: 1px solid var(--linie); }
+section > h2 + h3 { margin-top: 0; }
+
+.rollen { overflow-x: auto; }
+dl + .rollen { margin-top: 1rem; }
+table { border-collapse: collapse; width: 100%; font-size: .9375rem; }
+th { text-align: left; font-weight: 600; color: var(--leise); }
+th, td { padding: .45rem 1rem .45rem 0; border-bottom: 1px solid var(--linie); vertical-align: top; }
+td { overflow-wrap: anywhere; min-width: 5rem; font-variant-numeric: tabular-nums; }
+td:first-child { min-width: 9rem; }
+.laufwerk td:first-child { min-width: 2.5rem; }
+td:nth-child(2) { white-space: nowrap; }
+.laufwerk td:nth-child(2), .treiber td:nth-child(2) { white-space: normal; }
+details { margin-top: 1rem; }
+summary { cursor: pointer; color: var(--tipp); width: fit-content; }
+summary:focus-visible { outline: 2px solid var(--tipp); outline-offset: 3px; border-radius: 3px; }
+details[open] summary { margin-bottom: .6rem; }
+.punkte { padding-left: 1.2rem; max-width: 46rem; }
+.punkte li + li { margin-top: .4rem; }
+footer { margin-top: 3rem; padding-top: 1.25rem; border-top: 1px solid var(--linie); color: var(--leise); font-size: .9375rem; }
+footer p { max-width: 46rem; }
+footer p + p { margin-top: .4rem; }
+@media (max-width: 36rem) {
+  .befunde li { grid-template-columns: 1fr; gap: .1rem; }
+  .laufwerk header { flex-direction: column; gap: .5rem; }
+  .zustand { text-align: left; }
+  dl { grid-template-columns: 1fr 1fr; gap: .8rem 1rem; }
+}
+@media print { body { background: none; } .laufwerk, .befunde li { break-inside: avoid; } }

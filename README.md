@@ -1,0 +1,59 @@
+# PC-Check
+
+Prüft einen Windows-PC in wenigen Sekunden und schreibt einen Bericht, den man auch ohne Fachwissen versteht.
+
+**[Herunterladen](https://github.com/Lelandro99/pc-check/releases/latest/download/pc-check.exe)** · [Beispielbericht](https://lelandro99.github.io/pc-check/beispiel.html) · [Projektseite](https://lelandro99.github.io/pc-check/)
+
+![Anfang eines Beispielberichts](seite/bericht-hell.png)
+
+*English: PC-Check is a small read-only Windows tool written in Rust. It reads SSD and hard drive health (NVMe and SATA), memory speed, GPU, startup programs, drivers, crashes and security settings, then writes a plain-language HTML report. Nothing is changed or uploaded. The report is in German.*
+
+## Was geprüft wird
+
+| Bereich | Werte |
+|---|---|
+| SSDs und Festplatten | restliche Lebensdauer, Temperatur, Betriebsstunden, geschriebene und gelesene Daten, Reserve, Lesefehler, ersetzte und unlesbare Stellen, Kabelfehler, alle SMART-Werte |
+| Speicherplatz | freier Platz je Laufwerksbuchstabe |
+| Arbeitsspeicher | Größe, Takt im Vergleich zum verkauften Takt, Steckplätze, größte Verbraucher |
+| Grafik | Treiber, Bildschirme mit eingestellter und möglicher Bildrate; bei NVIDIA auch Temperatur, Lüfter und PCIe-Leitungen |
+| Abstürze | Bluescreens, harte Abschaltungen, Hardware- und Laufwerksfehler, abgestürzte Programme der letzten 30 Tage |
+| Autostart, Treiber | was mit Windows startet, Geräte mit Problemen, Treiber mit Fassung und Datum |
+| Sicherheit | Virenschutz, Firewall, Secure Boot, Benutzerkontensteuerung, letztes Update |
+| Notebooks | Kapazität des Akkus heute und im Neuzustand |
+
+## Benutzen
+
+`pc-check.exe` herunterladen und doppelt anklicken. Der Bericht öffnet sich im Browser und liegt als Datei neben dem Programm.
+
+- **Warnung von Windows:** Das Programm ist nicht signiert, deshalb meldet sich beim ersten Start SmartScreen. Wer sichergehen will, vergleicht die Prüfsumme aus dem [Download-Bereich](https://github.com/Lelandro99/pc-check/releases/latest) mit `Get-FileHash pc-check.exe` oder baut das Programm selbst. Die EXE entsteht direkt auf GitHub aus diesem Quelltext.
+- **Administratorrechte:** SATA-Laufwerke geben ihre Werte nur mit diesen Rechten heraus. PC-Check fragt nur dann danach, wenn ein solches Laufwerk eingebaut ist. Mit „Nein“ geht es ohne diese Werte weiter.
+
+| Angabe | Wirkung |
+|---|---|
+| `--ohne-admin` | nicht nach Administratorrechten fragen |
+| `--ziel DATEI` | Bericht in diese Datei schreiben |
+| `--nicht-oeffnen` | Bericht nicht im Browser öffnen |
+| `--beispiel` | Beispielbericht mit erfundenen Werten schreiben |
+
+## Datenschutz
+
+PC-Check liest nur, verändert nichts und baut keine Verbindung ins Internet auf. Seriennummern, Nutzername und Rechnername werden nicht erfasst. Der Bericht enthält aber die Namen von Programmen aus Autostart, Absturzliste und Speicherverbrauch. Schau ihn kurz durch, bevor du ihn weitergibst.
+
+## Grenzen
+
+- Prozessor-Temperatur und Gehäuselüfter fehlen. Windows gibt sie nicht zuverlässig heraus, dafür wäre ein eigener Treiber nötig.
+- USB-Laufwerke und RAID-Verbünde geben ihre Gesundheitswerte meist nicht weiter.
+- Ein gesunder SMART-Wert ist keine Garantie. Wichtige Daten gehören immer auf ein zweites Gerät.
+
+## Selbst bauen
+
+```
+cargo test
+cargo build --release
+```
+
+Der Quelltext ist in Rust geschrieben. NVMe-Werte kommen über `IOCTL_STORAGE_QUERY_PROPERTY`, SATA-Werte über lesende ATA-Befehle, alles Weitere über WMI, Registrierung und Ereignisanzeige. Für die Administratorrechte startet sich das Programm ein zweites Mal mit einer einzigen Aufgabe: die Laufwerkswerte lesen und zurückgeben.
+
+## Lizenz
+
+[MIT](LICENSE)
