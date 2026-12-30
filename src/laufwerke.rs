@@ -135,6 +135,22 @@ fn statistikwert(seite: Option<&Vec<u8>>, ab: usize) -> Option<u64> {
     (roh >> 62 == 0b11).then_some(roh & 0x0000_FFFF_FFFF_FFFF)
 }
 
+/// Manche Laufwerke zählen die genormten Sektoren nur mit 32 Bit und beginnen nach 2,2 TB wieder bei null.
+/// Das Attribut des Herstellers zählt weiter, je nach Laufwerk in Schritten von 32 MiB oder 1 GiB.
+/// Übernommen wird es nur, wenn sein Rest nach allen Überläufen zur Statistik passt. Damit ist die Einheit belegt.
+fn ohne_ueberlauf(statistik: u64, attribut: Option<u64>) -> u64 {
+    const UMLAUF: u64 = 1 << 32;
+    let Some(roh) = attribut.filter(|_| statistik < UMLAUF) else { return statistik };
+    for schritt in [1u64 << 16, 1 << 21] {
+        let Some(sektoren) = roh.checked_mul(schritt) else { continue };
+        let abstand = (statistik + UMLAUF - sektoren % UMLAUF) % UMLAUF;
+        if sektoren >= UMLAUF && abstand.min(UMLAUF - abstand) <= 2 * schritt {
+            return sektoren;
+        }
+    }
+    statistik
+}
+
 fn attribute_lesen(werte: &[u8], grenzen: Option<&[u8]>) -> Vec<Attribut> {
     (0..30)
         .map(|n| 2 + n * 12)
@@ -168,7 +184,7 @@ fn ata_auswerten(attribute: Vec<Attribut>, seiten: &Seiten, modell: &str, ssd: b
     let grad = |id: u8| kurz(id).map(|r| (r & 0xFF) as i32).filter(|g| (1..=110).contains(g));
     let [allgemein, fehler, waerme, ssd_seite] = seiten;
     // Laut Norm zählt die Statistik in logischen Sektoren, die bei SATA 512 Byte groß sind.
-    let sektoren = |ab| statistikwert(allgemein.as_ref(), ab).map(|s| s.saturating_mul(512));
+    let sektoren = |ab, id| statistikwert(allgemein.as_ref(), ab).map(|s| ohne_ueberlauf(s, roh(id)).saturating_mul(512));
     let samsung = modell.to_lowercase().contains("samsung");
     Gesundheit {
         verbraucht: ssd
@@ -181,8 +197,8 @@ fn ata_auswerten(attribute: Vec<Attribut>, seiten: &Seiten, modell: &str, ssd: b
             .or_else(|| grad(190)),
         stunden: statistikwert(allgemein.as_ref(), 16).or_else(|| kurz(9)).filter(|h| *h < 300_000),
         einschaltungen: statistikwert(allgemein.as_ref(), 8).or_else(|| kurz(12)),
-        geschrieben: sektoren(24).or_else(|| roh(241).filter(|_| samsung).map(|s| s.saturating_mul(512))),
-        gelesen: sektoren(40),
+        geschrieben: sektoren(24, 241).or_else(|| roh(241).filter(|_| samsung).map(|s| s.saturating_mul(512))),
+        gelesen: sektoren(40, 242),
         stromausfaelle: if ssd { kurz(174).or_else(|| kurz(192)) } else { None },
         lesefehler: statistikwert(fehler.as_ref(), 8).or_else(|| kurz(187)),
         ersetzte_sektoren: kurz(5),
@@ -317,6 +333,21 @@ mod tests {
         let g = ata_auswerten(a, &seiten, "Verbatim", true, true);
         assert_eq!((g.stunden, g.geschrieben, g.temperatur, g.verbraucht), (Some(6000), None, Some(35), Some(4)));
         assert!(g.ausfall_gemeldet);
+    }
+
+    #[test]
+    fn uebergelaufene_statistik_wird_erkannt() {
+        const UMLAUF: u64 = 1 << 32;
+        // Echte Werte einer Verbatim Vi550 S3: 36,6 TB geschrieben, die Statistik meldet nur 1,4 TB.
+        let echt = 1_089_942u64 << 16;
+        assert_eq!(ohne_ueberlauf(echt % UMLAUF + 1234, Some(1_089_942)), echt);
+        // Einheit 1 GiB.
+        assert_eq!(ohne_ueberlauf((5000u64 << 21) % UMLAUF, Some(5000)), 5000 << 21);
+        // Passt der Rest nicht, fehlt das Attribut oder ist nichts übergelaufen, bleibt die Statistik.
+        assert_eq!(ohne_ueberlauf(1_000_000_000, Some(1_089_942)), 1_000_000_000);
+        assert_eq!(ohne_ueberlauf(7, None), 7);
+        assert_eq!(ohne_ueberlauf(3 << 16, Some(3)), 3 << 16);
+        assert_eq!(ohne_ueberlauf(UMLAUF + 5, Some(1_089_942)), UMLAUF + 5);
     }
 
     #[test]
