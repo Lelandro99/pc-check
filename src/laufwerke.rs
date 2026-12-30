@@ -338,7 +338,7 @@ mod tests {
     #[test]
     fn uebergelaufene_statistik_wird_erkannt() {
         const UMLAUF: u64 = 1 << 32;
-        // Echte Werte einer Verbatim Vi550 S3: 36,6 TB geschrieben, die Statistik meldet nur 1,4 TB.
+        // Kommt bei manchen SATA-SSDs vor: 36,6 TB geschrieben, die Statistik meldet nur 1,4 TB.
         let echt = 1_089_942u64 << 16;
         assert_eq!(ohne_ueberlauf(echt % UMLAUF + 1234, Some(1_089_942)), echt);
         // Einheit 1 GiB.

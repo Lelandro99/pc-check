@@ -30,6 +30,93 @@ pub struct Werte {
     pub ohne_rechte: bool,
     /// Was sich nicht auslesen ließ.
     pub luecken: Vec<String>,
+    /// Warum die Belastungstests fehlen. `None` heißt, sie sind gelaufen.
+    pub ohne_test: Option<OhneTest>,
+    pub prozessortest: Option<Prozessortest>,
+    pub speichertest: Option<Speichertest>,
+}
+
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub enum OhneTest {
+    /// Mit `--schnell` gestartet.
+    Gewuenscht,
+    Akkubetrieb,
+}
+
+#[derive(Clone, Debug, PartialEq, Default)]
+pub enum Waerme {
+    /// Grad Celsius vor der Last und höchstens.
+    Gemessen { ruhe: u32, hoechst: u32 },
+    /// Mit Grund.
+    NichtMessbar(String),
+    #[default]
+    Ungeprueft,
+}
+
+#[derive(Default, Clone, Debug)]
+pub struct Prozessortest {
+    /// Millionen Rechenschritte pro Sekunde mit einem und mit allen Kernen.
+    pub einzeln: u64,
+    pub alle: u64,
+    pub threads: u32,
+    /// Falsche Ergebnisse.
+    pub fehler: u64,
+    /// Erreichter Takt in MHz: bei einem Kern, mit allen Kernen am Anfang und am Ende.
+    pub takt_einzeln: Option<u32>,
+    pub takt_anfang: Option<u32>,
+    pub takt_ende: Option<u32>,
+    /// Leistung in Prozent des Grundtakts, mit allen Kernen.
+    pub leistung_anfang: Option<u32>,
+    pub leistung_ende: Option<u32>,
+    /// Rechentempo mit allen Kernen am Anfang und am Ende.
+    pub tempo_anfang: u64,
+    pub tempo_ende: u64,
+    pub waerme: Waerme,
+    /// Niedrigste passive Grenze in Prozent, 100 heißt: Windows bremst nicht.
+    pub passiv_grenze: Option<u32>,
+    /// Wegen zu hoher Temperatur abgebrochen.
+    pub abgebrochen: bool,
+}
+
+#[derive(Default, Clone, Debug)]
+pub struct Speichertest {
+    pub geprueft: u64,
+    pub fehler: u64,
+    /// Kopierte Bytes pro Sekunde.
+    pub tempo: u64,
+}
+
+/// Messwerte einer NVIDIA-Karte. Unter Last stehen die höchsten gesehenen Werte.
+#[derive(Default, Clone, Debug)]
+pub struct Nvidia {
+    pub takt: Option<u32>,
+    pub takt_hoechstens: Option<u32>,
+    pub speichertakt: Option<u32>,
+    /// Milliwatt.
+    pub leistung: Option<u32>,
+    pub leistung_grenze: Option<u32>,
+    /// Gründe für gebremsten Takt, Bits wie bei NVIDIA.
+    pub drosselung: Option<u64>,
+    /// Ab dieser Temperatur bremst die Karte.
+    pub temperatur_grenze: Option<u32>,
+    /// PCIe-Generation jetzt und höchstens.
+    pub generation: Option<(u32, u32)>,
+    pub auslastung: Option<u32>,
+    /// Nicht korrigierbare Speicherfehler, nur bei Karten mit Fehlerkorrektur.
+    pub speicherfehler: Option<u64>,
+}
+
+#[derive(Default, Clone, Debug)]
+pub struct Grafiktest {
+    /// Milliarden Rechenschritte pro Sekunde.
+    pub tempo: f64,
+    pub fehler: u64,
+    pub temperatur: Option<u32>,
+    pub abgebrochen: bool,
+    /// Warum der Test nicht zu Ende lief.
+    pub problem: Option<String>,
+    /// Der Treiber hat die Karte während des Tests zurückgesetzt.
+    pub zurueckgesetzt: bool,
 }
 
 #[derive(Default, Clone, Debug)]
@@ -45,6 +132,21 @@ pub struct System {
     pub installiert: Option<i64>,
     pub gestartet: Option<i64>,
     pub energiesparplan: bool,
+    /// Ausgabe laut Registrierung, zum Beispiel „Core“ oder „Professional“.
+    pub edition: String,
+    pub tpm: Tpm,
+    /// Dauer des letzten Starts von Windows in Millisekunden.
+    pub startdauer: Option<u64>,
+    /// Zeit, die das BIOS vor Windows gebraucht hat, in Millisekunden.
+    pub bios_zeit: Option<u64>,
+}
+
+#[derive(Default, Clone, Copy, Debug, PartialEq)]
+pub enum Tpm {
+    #[default]
+    Unbekannt,
+    Fehlt,
+    Fassung(u32),
 }
 
 #[derive(Default, Clone, Debug)]
@@ -54,6 +156,11 @@ pub struct Cpu {
     pub threads: u32,
     pub takt_mhz: u32,
     pub last: Option<u16>,
+    /// Kennung aus CPUID, Blatt 1.
+    pub kennung: u32,
+    pub microcode: Option<u32>,
+    /// Im Energiesparplan erlaubter höchster Leistungszustand am Netz, in Prozent.
+    pub hoechstzustand: Option<u32>,
 }
 
 #[derive(Default, Clone, Debug)]
@@ -71,6 +178,8 @@ pub struct Riegel {
     pub hersteller: String,
     pub typ: String,
     pub takt: u32,
+    /// Speicherkanal, falls das BIOS ihn nennt.
+    pub kanal: Option<String>,
 }
 
 #[derive(Default, Clone, Debug)]
@@ -84,6 +193,8 @@ pub struct Grafik {
     pub speicher_belegt: Option<u64>,
     /// Genutzte und mögliche PCIe-Leitungen.
     pub leitungen: Option<(u32, u32)>,
+    pub nvidia: Nvidia,
+    pub test: Option<Grafiktest>,
 }
 
 #[derive(Default, Clone, Debug)]
@@ -123,6 +234,15 @@ pub struct Laufwerk {
     /// Urteil von Windows: 0 gut, 1 Warnung, 2 schlecht.
     pub windows_urteil: Option<u16>,
     pub gesundheit: Option<Gesundheit>,
+    pub tempo: Option<Lesetempo>,
+}
+
+#[derive(Default, Clone, Copy, Debug, Serialize, Deserialize)]
+pub struct Lesetempo {
+    /// Bytes pro Sekunde beim Lesen am Stück.
+    pub am_stueck: u64,
+    /// Zufällige Zugriffe mit 4 KB: mittlere Zeit je Zugriff in Mikrosekunden.
+    pub zugriff: Option<u64>,
 }
 
 impl Laufwerk {
@@ -234,6 +354,14 @@ pub enum EreignisArt {
     Dateisystem,
     Hardwarefehler,
     Grafiktreiber,
+    Grafikfehler,
+    /// Hardwarefehler nach Bauteil.
+    FehlerKern,
+    FehlerCache,
+    FehlerSpeicher,
+    FehlerPcie,
+    TaktBegrenzt,
+    UpdateFehler,
 }
 
 #[derive(Clone, Debug)]

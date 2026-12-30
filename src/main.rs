@@ -1,14 +1,22 @@
 //! PC-Check: prüft einen Windows-PC und schreibt einen verständlichen Bericht.
 
 mod beispiel;
+mod belastung;
 mod bericht;
 mod bewerten;
 mod ereignisse;
 mod grafik;
+mod grafiktest;
 mod laufwerke;
+mod ratgeber;
 mod rechte;
 mod sammeln;
+mod speichertest;
+mod symbole;
+mod system;
+mod tempo;
 mod text;
+mod unterstuetzung;
 mod werte;
 mod zeit;
 
@@ -19,7 +27,7 @@ use std::io::Write;
 use std::os::windows::ffi::OsStrExt;
 use std::path::{Path, PathBuf};
 use std::process::ExitCode;
-use werte::Werte;
+use werte::{OhneTest, Werte};
 use windows_sys::Win32::System::Console::GetConsoleProcessList;
 use windows_sys::Win32::UI::Shell::ShellExecuteW;
 use windows_sys::Win32::UI::WindowsAndMessaging::SW_SHOWNORMAL;
@@ -30,6 +38,7 @@ Das Programm liest nur, es verändert nichts und schickt nichts ins Internet.
 
 Aufruf: pc-check [Angaben]
 
+  --schnell         ohne Belastungstests, dafür in wenigen Sekunden fertig
   --ohne-admin      nicht nach Administratorrechten fragen
                     (dann fehlen die Gesundheitswerte von SATA-Laufwerken)
   --ziel DATEI      Bericht in diese Datei schreiben
@@ -39,6 +48,7 @@ Aufruf: pc-check [Angaben]
 
 #[derive(Default, Debug, PartialEq)]
 struct Angaben {
+    schnell: bool,
     ohne_admin: bool,
     nicht_oeffnen: bool,
     beispiel: bool,
@@ -52,6 +62,7 @@ fn angaben(liste: impl Iterator<Item = OsString>) -> Result<Angaben, String> {
     let mut liste = liste;
     while let Some(wort) = liste.next() {
         match wort.to_str() {
+            Some("--schnell") => a.schnell = true,
             Some("--ohne-admin") => a.ohne_admin = true,
             Some("--nicht-oeffnen" | "--nicht-öffnen") => a.nicht_oeffnen = true,
             Some("--beispiel") => a.beispiel = true,
@@ -72,6 +83,7 @@ fn sammeln(ohne_admin: bool) -> Werte {
         return w;
     }
     let gefunden = if rechte::ist_admin() {
+        println!("Lese die Laufwerke …");
         Some(rechte::direkt())
     } else if ohne_admin {
         None
@@ -83,9 +95,38 @@ fn sammeln(ohne_admin: bool) -> Werte {
     w.ohne_rechte = gefunden.is_none();
     let mut gefunden = gefunden.unwrap_or_default();
     for l in &mut w.laufwerke {
-        l.gesundheit = l.gesundheit.take().or_else(|| gefunden.remove(&l.nummer));
+        if let Some(m) = gefunden.remove(&l.nummer) {
+            l.gesundheit = l.gesundheit.take().or(m.gesundheit);
+            l.tempo = m.tempo;
+        }
     }
     w
+}
+
+/// Misst Tempo und Stabilität. Die Belastungstests entfallen mit `--schnell` und im Akkubetrieb.
+fn messen(w: &mut Werte, schnell: bool) {
+    w.ohne_test = if schnell { Some(OhneTest::Gewuenscht) } else { system::im_akkubetrieb().then_some(OhneTest::Akkubetrieb) };
+    println!("Messe das Lesetempo des Systemlaufwerks …");
+    let nummer = w.partitionen.iter().find(|p| p.system).and_then(|p| p.laufwerk);
+    if let Some(l) = w.laufwerke.iter_mut().find(|l| Some(l.nummer) == nummer) {
+        l.tempo = tempo::system();
+    }
+    match w.ohne_test {
+        Some(OhneTest::Gewuenscht) => println!("Ohne Belastungstests (--schnell)."),
+        Some(OhneTest::Akkubetrieb) => println!("Akkubetrieb: Die Belastungstests entfallen."),
+        None => {
+            println!("Belastungstests, etwa 20 Sekunden. Der PC kann dabei kurz lauter werden.");
+            let test = belastung::prozessor();
+            // Wurde der Prozessor zu heiß, folgt keine weitere Last.
+            let zu_heiss = test.abgebrochen;
+            w.prozessortest = Some(test);
+            if !zu_heiss {
+                println!("  Arbeitsspeicher …");
+                w.speichertest = speichertest::testen(w.ram.frei);
+                grafik::mit_karten(|messer| grafiktest::testen(&mut w.grafik, messer));
+            }
+        }
+    }
 }
 
 /// Speichert neben dem Programm, sonst im Ordner für vorübergehende Dateien.
@@ -137,7 +178,13 @@ fn ausfuehren(a: Angaben) -> Result<(), String> {
         return Ok(());
     }
     println!("PC-Check {}\n", env!("CARGO_PKG_VERSION"));
-    let w = if a.beispiel { beispiel::werte() } else { sammeln(a.ohne_admin) };
+    let w = if a.beispiel {
+        beispiel::werte()
+    } else {
+        let mut w = sammeln(a.ohne_admin);
+        messen(&mut w, a.schnell);
+        w
+    };
     let befunde = bewerten::alles(&w);
     let pfad = speichern(a.ziel.as_deref(), w.zeit, &bericht::schreiben(&w, &befunde))?;
     println!("\n{}\n", bericht::urteil(&befunde));
@@ -179,6 +226,7 @@ mod tests {
     #[test]
     fn angaben_werden_verstanden() {
         assert_eq!(lies("").unwrap(), Angaben::default());
+        assert!(lies("--schnell").unwrap().schnell);
         let a = lies("--ohne-admin --ziel a.html --nicht-oeffnen").unwrap();
         assert!(a.ohne_admin && a.nicht_oeffnen && a.ziel == Some("a.html".into()));
         assert!(lies("--ziel").is_err());

@@ -2,10 +2,12 @@
 //!
 //! Das Programm selbst läuft ohne besondere Rechte. Nur für SATA-Laufwerke
 //! startet es sich nach der Windows-Abfrage kurz ein zweites Mal. Dieser Helfer
-//! liest die Werte, schickt sie zurück und beendet sich. Er schreibt keine Dateien.
+//! liest die Werte und das Tempo der übrigen Laufwerke, schickt beides zurück
+//! und beendet sich. Er schreibt keine Dateien.
 
-use crate::werte::{Art, Gesundheit, Laufwerk};
-use crate::{laufwerke, sammeln, zeit};
+use crate::werte::{Art, Gesundheit, Lesetempo};
+use crate::{laufwerke, sammeln, tempo, zeit};
+use serde::{Deserialize, Serialize};
 use std::collections::HashMap;
 use std::fs::{File, OpenOptions};
 use std::io::{Read, Write};
@@ -22,7 +24,13 @@ use windows_sys::Win32::System::Threading::{GetCurrentProcess, OpenProcessToken,
 use windows_sys::Win32::UI::Shell::{SEE_MASK_NOCLOSEPROCESS, SHELLEXECUTEINFOW, ShellExecuteExW};
 use windows_sys::Win32::UI::WindowsAndMessaging::SW_HIDE;
 
-type Ergebnis = HashMap<u32, Gesundheit>;
+#[derive(Default, Serialize, Deserialize)]
+pub struct Messung {
+    pub gesundheit: Option<Gesundheit>,
+    pub tempo: Option<Lesetempo>,
+}
+
+type Ergebnis = HashMap<u32, Messung>;
 
 const HOECHSTENS: u64 = 4 << 20;
 
@@ -43,10 +51,21 @@ pub fn ist_admin() -> bool {
     }
 }
 
-/// Liest alle Laufwerke, die einen ATA-Befehl brauchen. Klappt nur als Administrator.
+/// Liest alle Laufwerke, die einen ATA-Befehl brauchen, und das Lesetempo der
+/// Laufwerke ohne Windows. Klappt nur als Administrator.
 pub fn direkt() -> Ergebnis {
     let (platten, _) = sammeln::platten();
-    platten.into_iter().filter(Laufwerk::offen).filter_map(|l| Some((l.nummer, laufwerke::sata(l.nummer, &l.name, l.art == Art::Ssd)?))).collect()
+    let system = std::env::var("SystemDrive").ok().and_then(|b| laufwerke::nummer_von(&b));
+    platten
+        .into_iter()
+        .filter_map(|l| {
+            let gesundheit = l.offen().then(|| laufwerke::sata(l.nummer, &l.name, l.art == Art::Ssd)).flatten();
+            // Ohne bekanntes Systemlaufwerk lieber gar nicht roh lesen.
+            let andere = system.is_some_and(|s| s != l.nummer) && !l.virtuell && !l.usb;
+            let tempo = andere.then(|| tempo::roh(l.nummer, l.bytes)).flatten();
+            (gesundheit.is_some() || tempo.is_some()).then_some((l.nummer, Messung { gesundheit, tempo }))
+        })
+        .collect()
 }
 
 fn pfad(kennung: &str) -> Option<String> {
@@ -138,16 +157,17 @@ mod tests {
         let kennung = format!("{}-1", std::process::id());
         let antwort = lauschen(leitung(&kennung).unwrap());
         let g = Gesundheit { verbraucht: Some(7), geschrieben: Some(u64::MAX), ..Default::default() };
-        schicken(&kennung, &Ergebnis::from([(3, g)])).unwrap();
+        schicken(&kennung, &Ergebnis::from([(3, Messung { gesundheit: Some(g), tempo: None })])).unwrap();
         let da = antwort.recv_timeout(Duration::from_secs(5)).unwrap();
-        assert_eq!((da[&3].verbraucht, da[&3].geschrieben), (Some(7), Some(u64::MAX)));
+        let g = da[&3].gesundheit.as_ref().unwrap();
+        assert_eq!((g.verbraucht, g.geschrieben), (Some(7), Some(u64::MAX)));
     }
 
     #[test]
     fn schneller_helfer_geht_nicht_verloren() {
         let kennung = format!("{}-2", std::process::id());
         let l = leitung(&kennung).unwrap();
-        schicken(&kennung, &Ergebnis::from([(0, Gesundheit::default())])).unwrap();
+        schicken(&kennung, &Ergebnis::from([(0, Messung::default())])).unwrap();
         assert_eq!(lauschen(l).recv_timeout(Duration::from_secs(5)).unwrap().len(), 1);
     }
 

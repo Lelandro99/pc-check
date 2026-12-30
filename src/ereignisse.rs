@@ -86,6 +86,49 @@ fn programm(xml: &str) -> Option<String> {
     (!name.is_empty()).then(|| name.replace("&amp;", "&").replace("&apos;", "'"))
 }
 
+/// Ein Zahlenfeld mit Namen aus den Ereignisdaten, dezimal oder mit „0x“.
+fn feld(xml: &str, name: &str) -> Option<u64> {
+    let ab = &xml[xml.find(&format!("Name='{name}'"))?..];
+    let wert = zwischen(ab, ">", "<")?.trim();
+    match wert.strip_prefix("0x") {
+        Some(hex) => u64::from_str_radix(hex, 16).ok(),
+        None => wert.parse().ok(),
+    }
+}
+
+fn nummer(xml: &str) -> Option<u32> {
+    let ab = &xml[xml.find("<EventID")?..];
+    zwischen(ab, ">", "<")?.trim().parse().ok()
+}
+
+/// Welches Bauteil meldet der WHEA-Eintrag? Die Fehlernummer im Feld „MciStat“
+/// ist bei Intel und AMD gleich aufgebaut (Intel SDM, „Compound Error Codes“).
+fn bauteil(xml: &str) -> EreignisArt {
+    use EreignisArt::*;
+    match nummer(xml) {
+        Some(17) => return FehlerPcie,
+        Some(46 | 47) => return FehlerSpeicher,
+        _ => {}
+    }
+    let Some(code) = feld(xml, "MciStat").map(|s| s & 0xEFFF) else { return Hardwarefehler };
+    if code & 0xFF80 == 0x0080 {
+        FehlerSpeicher
+    } else if code & 0xFF00 == 0x0100 {
+        FehlerCache
+    } else {
+        FehlerKern
+    }
+}
+
+/// Wie oft es vorkam: Einträge derselben Minute zählen einmal, denn Windows
+/// schreibt manches für jeden Prozessorkern einzeln.
+fn gelegenheiten(treffer: &[String]) -> u32 {
+    let mut minuten: Vec<i64> = treffer.iter().filter_map(|x| zeitpunkt(x)).map(|z| z / 60).collect();
+    minuten.sort_unstable();
+    minuten.dedup();
+    minuten.len() as u32
+}
+
 /// Ereignisse, abgestürzte Programme und ob alles lesbar war.
 pub fn sammeln() -> (Vec<Ereignis>, Vec<(String, u32)>, bool) {
     use EreignisArt::*;
@@ -97,8 +140,10 @@ pub fn sammeln() -> (Vec<Ereignis>, Vec<(String, u32)>, bool) {
             "((Provider[@Name='disk'] and (EventID=7 or EventID=11 or EventID=51 or EventID=52)) or (Provider[@Name='storahci' or @Name='stornvme'] and (EventID=129 or EventID=11)))",
         ),
         (Dateisystem, "Provider[@Name='Ntfs' or @Name='Microsoft-Windows-Ntfs'] and (EventID=55)"),
-        (Hardwarefehler, "Provider[@Name='Microsoft-Windows-WHEA-Logger'] and (Level=1 or Level=2 or Level=3)"),
         (Grafiktreiber, "Provider[@Name='Display'] and (EventID=4101)"),
+        (Grafikfehler, "Provider[@Name='nvlddmkm' or @Name='amdwddmg' or @Name='amdkmdag'] and (Level=1 or Level=2)"),
+        (TaktBegrenzt, "Provider[@Name='Microsoft-Windows-Kernel-Processor-Power'] and (EventID=37)"),
+        (UpdateFehler, "Provider[@Name='Microsoft-Windows-WindowsUpdateClient'] and (EventID=20)"),
     ];
     let mut lesbar = true;
     let mut lesen = |protokoll, bedingung| {
@@ -106,14 +151,24 @@ pub fn sammeln() -> (Vec<Ereignis>, Vec<(String, u32)>, bool) {
         lesbar &= treffer.is_some();
         treffer.unwrap_or_default()
     };
-    let ereignisse = arten
+    let mut ereignisse: Vec<Ereignis> = arten
         .into_iter()
         .filter_map(|(art, bedingung)| {
             let treffer = lesen("System", bedingung);
             let zuletzt = treffer.first().and_then(|x| zeitpunkt(x));
-            (!treffer.is_empty()).then_some(Ereignis { art, anzahl: treffer.len() as u32, zuletzt })
+            let anzahl = if art == TaktBegrenzt { gelegenheiten(&treffer) } else { treffer.len() as u32 };
+            (!treffer.is_empty()).then_some(Ereignis { art, anzahl, zuletzt })
         })
         .collect();
+
+    // Die neuesten kommen zuerst, der erste Treffer je Bauteil ist also der letzte Fehler.
+    for xml in lesen("System", "Provider[@Name='Microsoft-Windows-WHEA-Logger'] and (Level=1 or Level=2 or Level=3)") {
+        let art = bauteil(&xml);
+        match ereignisse.iter_mut().find(|e| e.art == art) {
+            Some(e) => e.anzahl += 1,
+            None => ereignisse.push(Ereignis { art, anzahl: 1, zuletzt: zeitpunkt(&xml) }),
+        }
+    }
 
     let mut summe: HashMap<String, u32> = HashMap::new();
     for xml in lesen("Application", "Provider[@Name='Application Error'] and (EventID=1000)") {
@@ -130,6 +185,21 @@ pub fn sammeln() -> (Vec<Ereignis>, Vec<(String, u32)>, bool) {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn hardwarefehler_nach_bauteil() {
+        use EreignisArt::*;
+        let x =
+            |id: u32, stat: &str| format!("<Event><System><EventID>{id}</EventID></System><EventData><Data Name='MciStat'>{stat}</Data></EventData></Event>");
+        assert_eq!(bauteil(&x(19, "0x9020000000000150")), FehlerCache);
+        assert_eq!(bauteil(&x(18, "0xbe00000000800400")), FehlerKern);
+        assert_eq!(bauteil(&x(19, "0x8c00004000010093")), FehlerSpeicher);
+        assert_eq!(bauteil(&x(17, "0")), FehlerPcie);
+        assert_eq!(bauteil(&x(47, "0")), FehlerSpeicher);
+        assert_eq!(bauteil("<Event><EventID Qualifiers='0'>1</EventID></Event>"), Hardwarefehler);
+        let zeit = |z| format!("<TimeCreated SystemTime='2026-12-29T01:{z}Z'/>");
+        assert_eq!(gelegenheiten(&[zeit("36:00"), zeit("36:01"), zeit("40:00")]), 2);
+    }
 
     #[test]
     fn liest_programm_und_zeit() {

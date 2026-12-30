@@ -1,7 +1,7 @@
 //! Fragt Windows nach Hardware, Treibern, Autostart und Sicherheit.
 
 use crate::werte::*;
-use crate::{ereignisse, grafik, laufwerke, zeit};
+use crate::{ereignisse, grafik, laufwerke, system, zeit};
 use serde::Deserialize;
 use serde::de::DeserializeOwned;
 use std::collections::HashMap;
@@ -47,6 +47,18 @@ fn steckplatz(bank: &str, platz: &str) -> String {
         Some((_, kanal)) => format!("Kanal {kanal}, {platz}"),
         None => platz.to_string(),
     }
+}
+
+/// Speicherkanal aus „P0 CHANNEL A“, „ChannelB-DIMM0“ oder „DIMM_A1“. Sonst unbekannt.
+fn kanal(bank: &str, platz: &str) -> Option<String> {
+    let aus = |text: &str| {
+        let t = text.to_uppercase();
+        let rest = t.split_once("CHANNEL").or_else(|| t.split_once("DIMM_")).map(|(_, r)| r.trim_start_matches([' ', '_', '-']))?;
+        let mut zeichen = rest.chars();
+        let erstes = zeichen.next().filter(char::is_ascii_alphanumeric)?;
+        Some(erstes.to_string())
+    };
+    aus(platz).or_else(|| aus(bank))
 }
 
 /// NVIDIA versteckt die bekannte Nummer in den letzten fünf Ziffern: 32.0.16.2147 ist 621.47.
@@ -197,10 +209,14 @@ fn hardware() -> Hardware {
         let build: String = k.get_value("CurrentBuild").unwrap_or_default();
         let stand: u32 = k.get_value("UBR").unwrap_or_default();
         h.system.build = format!("{build}.{stand}");
+        h.system.edition = k.get_value("EditionID").unwrap_or_default();
     }
     let plan = schluessel(HKEY_LOCAL_MACHINE, r"SYSTEM\CurrentControlSet\Control\Power\User\PowerSchemes")
         .and_then(|k| k.get_value::<String, _>("ActivePowerScheme").ok());
     h.system.energiesparplan = plan.is_some_and(|p| p.eq_ignore_ascii_case("a1841308-3541-4fab-bc81-f71556f20b4a"));
+
+    h.system.tpm = system::tpm();
+    h.system.bios_zeit = system::bios_zeit();
 
     let frage = "SELECT Name, NumberOfCores, NumberOfLogicalProcessors, MaxClockSpeed, LoadPercentage FROM Win32_Processor";
     for p in q.fragen::<Prozessor>("Prozessor", frage) {
@@ -210,14 +226,20 @@ fn hardware() -> Hardware {
             threads: h.cpu.threads + p.number_of_logical_processors.unwrap_or(0),
             takt_mhz: p.max_clock_speed.unwrap_or(0),
             last: p.load_percentage,
+            ..Default::default()
         };
     }
+    h.cpu.kennung = system::kennung();
+    h.cpu.microcode = system::microcode();
+    h.cpu.hoechstzustand = system::hoechstzustand();
     let frage = "SELECT DeviceLocator, BankLabel, Capacity, Manufacturer, PartNumber, ConfiguredClockSpeed, Speed FROM Win32_PhysicalMemory";
     h.ram.riegel = q
         .fragen::<Modul>("Speicherriegel", frage)
         .into_iter()
-        .map(|m| Riegel {
-            platz: steckplatz(&sauber(m.bank_label), &sauber(m.device_locator)),
+        .map(|m| (sauber(m.bank_label.clone()), sauber(m.device_locator.clone()), m))
+        .map(|(bank, ort, m)| Riegel {
+            kanal: kanal(&bank, &ort),
+            platz: steckplatz(&bank, &ort),
             bytes: m.capacity.unwrap_or(0),
             hersteller: sauber(m.manufacturer),
             typ: sauber(m.part_number),
@@ -345,6 +367,7 @@ pub fn platten() -> (Vec<Laufwerk>, Vec<String>) {
                 firmware: sauber(p.firmware_version),
                 windows_urteil: p.health_status,
                 gesundheit: None,
+                tempo: None,
             })
         })
         .collect();
@@ -601,10 +624,14 @@ mod tests {
 
     #[test]
     fn versionen_und_steckplaetze() {
-        assert_eq!(treiberversion("32.0.16.2147", "NVIDIA GeForce RTX 5060 Ti"), "621.47");
+        assert_eq!(treiberversion("32.0.16.2147", "NVIDIA GeForce RTX 3060"), "621.47");
         assert_eq!(treiberversion("31.0.24027.1012", "AMD Radeon RX 6800"), "31.0.24027.1012");
         assert_eq!(steckplatz("P0 CHANNEL A", "DIMM 1"), "Kanal A, DIMM 1");
         assert_eq!(steckplatz("BANK 0", "ChannelA-DIMM0"), "ChannelA-DIMM0");
+        assert_eq!(kanal("P0 CHANNEL B", "DIMM 1").as_deref(), Some("B"));
+        assert_eq!(kanal("BANK 2", "DIMM_A1").as_deref(), Some("A"));
+        assert_eq!(kanal("BANK 0", "ChannelA-DIMM0").as_deref(), Some("A"));
+        assert_eq!(kanal("BANK 0", "DIMM 0"), None);
     }
 
     #[test]
