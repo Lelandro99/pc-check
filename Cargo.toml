@@ -1,10 +1,10 @@
 [package]
-name = "pc-check"
-version = "0.2.0"
+name = "pc-control"
+version = "0.2.1"
 edition = "2024"
 description = "Prüft einen Windows-PC und schreibt einen verständlichen Bericht: SSD-Gesundheit, Speicherplatz, Autostart, Treiber, Abstürze"
 license = "MIT"
-repository = "https://github.com/Lelandro99/pc-check"
+repository = "https://github.com/Lelandro99/pc-control"
 
 [dependencies]
 serde = { version = "1.0.230", features = ["derive"] }

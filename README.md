@@ -1,12 +1,12 @@
-# PC-Check
+# PC-Control
 
 Prüft einen Windows-PC in weniger als einer Minute und schreibt einen Bericht, den man auch ohne Fachwissen versteht: oben die Kurzfassung je Bereich, darunter zu jedem Befund Ursachen und Lösungsschritte.
 
-**[Herunterladen](https://github.com/Lelandro99/pc-check/releases/latest/download/pc-check.exe)** · [Beispielbericht](https://lelandro99.github.io/pc-check/beispiel.html) · [Projektseite](https://lelandro99.github.io/pc-check/)
+**[Herunterladen](https://github.com/Lelandro99/pc-control/releases/latest/download/pc-control.exe)** · [Beispielbericht](https://lelandro99.github.io/pc-control/beispiel.html) · [Projektseite](https://lelandro99.github.io/pc-control/)
 
 ![Anfang eines Beispielberichts](seite/bericht-hell.png)
 
-*English: PC-Check is a small read-only Windows tool written in Rust. It runs short CPU, GPU (Direct3D 11) and memory tests with verified results, measures clock speeds and read speed, reads SSD and hard drive health (NVMe and SATA), crash events, Windows support status and security settings, then writes a plain-language HTML report with fix instructions. Nothing is changed or uploaded. The report is in German.*
+*English: PC-Control is a small read-only Windows tool written in Rust. It runs short CPU, GPU (Direct3D 11) and memory tests with verified results, measures clock speeds and read speed, reads SSD and hard drive health (NVMe and SATA), crash events, Windows support status and security settings, then writes a plain-language HTML report with fix instructions. Nothing is changed or uploaded. The report is in German.*
 
 ## Was geprüft wird
 
@@ -26,12 +26,12 @@ Prüft einen Windows-PC in weniger als einer Minute und schreibt einen Bericht, 
 
 ## Benutzen
 
-`pc-check.exe` herunterladen und doppelt anklicken. Der Bericht öffnet sich im Browser und liegt als Datei neben dem Programm.
+`pc-control.exe` herunterladen und doppelt anklicken. Der Bericht öffnet sich im Browser und liegt als Datei neben dem Programm.
 
 Ein Lauf dauert meist unter 45 Sekunden. Etwa 20 Sekunden davon sind Belastungstests, bei denen die Lüfter lauter werden können. Im Akkubetrieb entfallen sie. Wird eine gemessene Temperatur kritisch, bricht der Test ab.
 
-- **Warnung von Windows:** Das Programm ist nicht signiert, deshalb meldet sich beim ersten Start SmartScreen. Wer sichergehen will, vergleicht die Prüfsumme aus dem [Download-Bereich](https://github.com/Lelandro99/pc-check/releases/latest) mit `Get-FileHash pc-check.exe` oder baut das Programm selbst. Die EXE entsteht direkt auf GitHub aus diesem Quelltext.
-- **Administratorrechte:** SATA-Laufwerke geben ihre Werte nur mit diesen Rechten heraus. PC-Check fragt nur dann danach, wenn ein solches Laufwerk eingebaut ist. Mit „Nein“ geht es ohne diese Werte weiter.
+- **Warnung von Windows:** Das Programm ist nicht signiert, deshalb meldet sich beim ersten Start SmartScreen. Wer sichergehen will, vergleicht die Prüfsumme aus dem [Download-Bereich](https://github.com/Lelandro99/pc-control/releases/latest) mit `Get-FileHash pc-control.exe` oder baut das Programm selbst. Die EXE entsteht direkt auf GitHub aus diesem Quelltext.
+- **Administratorrechte:** SATA-Laufwerke geben ihre Werte nur mit diesen Rechten heraus. PC-Control fragt nur dann danach, wenn ein solches Laufwerk eingebaut ist. Mit „Nein“ geht es ohne diese Werte weiter.
 
 | Angabe | Wirkung |
 |---|---|
@@ -43,7 +43,7 @@ Ein Lauf dauert meist unter 45 Sekunden. Etwa 20 Sekunden davon sind Belastungst
 
 ## Datenschutz
 
-PC-Check liest und misst nur, verändert nichts und baut keine Verbindung ins Internet auf. Es schreibt außer dem Bericht keine Dateien und durchsucht keine persönlichen Ordner wie Dokumente oder Bilder. Seriennummern, Nutzername und Rechnername werden nicht erfasst. Der Bericht enthält aber die Namen von Programmen aus Autostart, Absturzliste und Speicherverbrauch. Schau ihn kurz durch, bevor du ihn weitergibst.
+PC-Control liest und misst nur, verändert nichts und baut keine Verbindung ins Internet auf. Es schreibt außer dem Bericht keine Dateien und durchsucht keine persönlichen Ordner wie Dokumente oder Bilder. Seriennummern, Nutzername und Rechnername werden nicht erfasst. Der Bericht enthält aber die Namen von Programmen aus Autostart, Absturzliste und Speicherverbrauch. Schau ihn kurz durch, bevor du ihn weitergibst.
 
 ## Grenzen
 

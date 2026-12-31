@@ -1,4 +1,4 @@
-//! Alles, was der PC-Check über einen Rechner weiß.
+//! Alles, was PC-Control über einen Rechner weiß.
 //! Seriennummern, Nutzername und Rechnername werden bewusst nicht erfasst.
 
 use serde::{Deserialize, Serialize};

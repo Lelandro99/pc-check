@@ -41,7 +41,7 @@ pub fn geprueft(b: Bereich) -> &'static str {
         Bereich::Sicherheit => "Virenschutz, Firewall, Benutzerkontensteuerung, Secure Boot und TPM.",
         Bereich::Autostart => "Programme, die bei der Anmeldung mitstarten.",
         Bereich::Treiber => "Geräte, die im Gerätemanager einen Fehler melden, und alle Treiber, die nicht von Microsoft stammen.",
-        Bereich::Netzwerk => "Die verbundenen Netzwerkadapter und ihr ausgehandeltes Tempo. Ins Internet schickt PC-Check nichts.",
+        Bereich::Netzwerk => "Die verbundenen Netzwerkadapter und ihr ausgehandeltes Tempo. Ins Internet schickt PC-Control nichts.",
         Bereich::Akku => "Wie viel der Akku im Vergleich zu seinem Neuzustand noch fasst.",
     }
 }
@@ -55,7 +55,7 @@ rat!(
         "Starte keine Prüf- oder Reparaturprogramme auf diesem Laufwerk, sie belasten es zusätzlich.",
         "Besorge ein neues Laufwerk in gleicher Bauform und tausche es aus, oder lass es tauschen.",
     ],
-    "PC-Check zeigt für das neue Laufwerk keine Warnung mehr."
+    "PC-Control zeigt für das neue Laufwerk keine Warnung mehr."
 );
 rat!(
     DATEN_SICHERN,
@@ -64,7 +64,7 @@ rat!(
     [
         "Sichere alle wichtigen Daten auf ein anderes Laufwerk.",
         "Notiere dir die Zahlen aus diesem Bericht.",
-        "Lass PC-Check in zwei Wochen noch einmal laufen und vergleiche.",
+        "Lass PC-Control in zwei Wochen noch einmal laufen und vergleiche.",
         "Sind die Zahlen gestiegen, ersetze das Laufwerk.",
     ],
     "Die Zahlen bleiben über Wochen gleich, oder das neue Laufwerk hat keine."
@@ -102,7 +102,7 @@ rat!(
     NICHT_GEPRUEFT,
     "Ohne Messwerte lässt sich nicht sagen, ob das Laufwerk gesund ist. Das ist kein Fehler des Laufwerks.",
     ["Fehlende Administratorrechte", "Ein Zwischenstück wie RAID oder USB, das die Werte nicht weitergibt"],
-    ["Starte PC-Check erneut und bestätige die Abfrage von Windows.", "Geht das nicht, prüfe das Laufwerk mit dem Programm seines Herstellers."],
+    ["Starte PC-Control erneut und bestätige die Abfrage von Windows.", "Geht das nicht, prüfe das Laufwerk mit dem Programm seines Herstellers."],
     "Der Bericht zeigt Werte für dieses Laufwerk."
 );
 rat!(
@@ -114,7 +114,7 @@ rat!(
         "Eine NVMe-SSD steckt in einem langsamen Steckplatz",
     ],
     [
-        "Starte den PC neu, warte ein paar Minuten und lass PC-Check noch einmal laufen.",
+        "Starte den PC neu, warte ein paar Minuten und lass PC-Control noch einmal laufen.",
         "Schaffe mindestens 15 % freien Platz.",
         "Installiere Updates für Chipsatz und SSD vom Hersteller.",
         "Prüfe im Handbuch des Mainboards, in welchem Steckplatz die SSD am schnellsten ist. Sichere deine Daten, bevor du umsteckst.",
@@ -297,7 +297,7 @@ rat!(
         "Starte die „Windows-Speicherdiagnose“ aus dem Startmenü.",
         "Bleiben die Fehler, lass Arbeitsspeicher und Prozessor prüfen.",
     ],
-    "Mehrere Läufe von PC-Check nacheinander zeigen keinen Fehler mehr."
+    "Mehrere Läufe von PC-Control nacheinander zeigen keinen Fehler mehr."
 );
 rat!(
     ZU_HEISS,
@@ -423,7 +423,7 @@ rat!(
         "Vorsicht: Schalte im BIOS XMP oder EXPO aus und lade die Standardwerte.",
         "Teste die Riegel einzeln und tausche den defekten.",
     ],
-    "Speicherdiagnose und PC-Check melden keine Fehler mehr."
+    "Speicherdiagnose und PC-Control melden keine Fehler mehr."
 );
 rat!(
     XMP,
@@ -487,7 +487,7 @@ rat!(
     GRAFIKTEST_PROBLEM,
     "Der Rechentest lief nicht zu Ende. Ob die Karte stabil ist, bleibt offen.",
     ["Alter oder unvollständiger Treiber", "Eine virtuelle oder sehr alte Grafikkarte", "Die Karte war mit anderem beschäftigt"],
-    ["Schließe Spiele und Videoprogramme und lass PC-Check noch einmal laufen.", "Installiere den neuesten Grafiktreiber."],
+    ["Schließe Spiele und Videoprogramme und lass PC-Control noch einmal laufen.", "Installiere den neuesten Grafiktreiber."],
     "Der Bericht zeigt ein Rechentempo für die Karte."
 );
 rat!(

@@ -2,78 +2,110 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src 'self' data:">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src 'self' data:; font-src 'self'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>PC-Check: Wie geht es deinem PC?</title>
+<title>PC-Control: Wie geht es deinem PC?</title>
 <meta name="description" content="Kostenloses Windows-Programm, das Prozessor, Grafikkarte, Arbeitsspeicher, Laufwerke und Windows prüft und einen verständlichen Bericht mit Lösungen schreibt.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%231a7146'/%3E%3Cpath d='M9 17l5 5 10-12' fill='none' stroke='%23fff' stroke-width='3.5'/%3E%3C/svg%3E">
 <style>
-:root { color-scheme: light dark; --grund: #eef1f3; --flaeche: #fff; --schrift: #15202a; --leise: #566572; --linie: #d5dce1; --knopf: #1a7146; --knopfschrift: #fff; --verweis: #1c5a9e; }
-@media (prefers-color-scheme: dark) { :root { --grund: #10161b; --flaeche: #182027; --schrift: #e4eaee; --leise: #9aa9b5; --linie: #2b3741; --knopf: #62cd94; --knopfschrift: #0c1a13; --verweis: #84b9f7; } }
+@font-face { font-family: "Barlow"; font-weight: 400; font-display: swap; src: url("fonts/barlow-400.woff2") format("woff2"); }
+@font-face { font-family: "Barlow"; font-weight: 500; font-display: swap; src: url("fonts/barlow-500.woff2") format("woff2"); }
+@font-face { font-family: "Barlow"; font-weight: 600; font-display: swap; src: url("fonts/barlow-600.woff2") format("woff2"); }
+:root { color-scheme: light dark; --grund: #fff; --flaeche: #f5f5f3; --schrift: #17191a; --leise: #5a6063; --linie: #dfdfdb; --rand: #8b908e; --knopf: #1a7146; --knopfschrift: #fff; }
+@media (prefers-color-scheme: dark) { :root { --grund: #131415; --flaeche: #1d1f20; --schrift: #eeeeec; --leise: #a6abad; --linie: #323536; --rand: #7d8385; --knopf: #62cd94; --knopfschrift: #0c1a13; } }
 * { box-sizing: border-box; }
-body { margin: 0; background: var(--grund); color: var(--schrift); font: 1.0625rem/1.55 "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif; }
-main { max-width: 60rem; margin: 0 auto; padding: 3rem 1.25rem 4rem; }
-h1, h2, p, ul { margin: 0; }
-h1 { font-size: clamp(2rem, 6vw, 3.1rem); line-height: 1.12; letter-spacing: -.02em; font-weight: 680; text-wrap: balance; }
-h2 { font-size: 1.35rem; margin: 3rem 0 .8rem; }
-.name { color: var(--leise); margin-bottom: .5rem; }
-.einstieg { max-width: 40rem; margin-top: 1rem; font-size: 1.1875rem; }
-.wege { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem 1.5rem; margin: 1.75rem 0 .6rem; }
-.knopf { background: var(--knopf); color: var(--knopfschrift); font-weight: 650; padding: .8rem 1.4rem; border-radius: 8px; text-decoration: none; }
-.knopf:hover { filter: brightness(1.08); }
-a { color: var(--verweis); }
-a:focus-visible { outline: 3px solid var(--verweis); outline-offset: 3px; border-radius: 4px; }
-.klein { color: var(--leise); font-size: .9375rem; }
-.bild { display: block; margin-top: 2.25rem; border: 1px solid var(--linie); border-radius: 12px; overflow: hidden; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--grund); color: var(--schrift); font: 400 1.0625rem/1.55 "Barlow", system-ui, "Segoe UI", sans-serif; }
+.innen { width: min(100% - 2.5rem, 74rem); margin-inline: auto; }
+h1, h2, p, dl, dd { margin: 0; }
+h1 { font-size: clamp(2rem, 5vw, 3rem); line-height: 1.08; letter-spacing: -.02em; font-weight: 600; text-wrap: balance; }
+h2 { font-size: 1.5rem; line-height: 1.25; letter-spacing: -.01em; font-weight: 600; }
+a { color: var(--knopf); text-underline-offset: .2em; }
+a:focus-visible { outline: 3px solid var(--knopf); outline-offset: 2px; border-radius: 4px; }
+.leiste { border-bottom: 1px solid var(--linie); }
+.leiste .innen { display: flex; align-items: center; justify-content: space-between; gap: 1rem; min-height: 4rem; }
+.marke { display: inline-flex; align-items: center; gap: .65rem; min-height: 2.75rem; font-size: 1.2rem; font-weight: 600; color: var(--schrift); text-decoration: none; }
+.name { white-space: nowrap; }
+nav { display: flex; gap: 1.5rem; }
+nav a { display: inline-flex; align-items: center; min-height: 2.75rem; color: var(--leise); font-weight: 500; text-decoration: none; }
+nav a:hover { color: var(--schrift); text-decoration: underline; }
+.einstieg { display: grid; gap: 2.5rem 4rem; padding-block: 3rem 4rem; }
+.vorspann { margin-top: 1rem; font-size: 1.2rem; line-height: 1.5; color: var(--leise); max-width: 36rem; text-wrap: pretty; }
+.wege { display: flex; flex-wrap: wrap; gap: .75rem; margin: 1.75rem 0 1rem; }
+.knopf { display: inline-flex; align-items: center; justify-content: center; min-height: 3.25rem; padding: .4rem 1.4rem; border: 1px solid var(--knopf); border-radius: 8px; background: var(--knopf); color: var(--knopfschrift); font-weight: 600; text-decoration: none; }
+.knopf:hover { background: color-mix(in srgb, var(--knopf), var(--schrift) 18%); }
+.knopf.zweit { background: none; color: var(--schrift); border-color: var(--rand); }
+.knopf.zweit:hover { border-color: var(--knopf); }
+.klein { color: var(--leise); font-size: .95rem; }
+.bild { display: block; border: 1px solid var(--linie); border-radius: 12px; overflow: hidden; }
 .bild img { display: block; width: 100%; height: auto; }
-ul { padding: 0; list-style: none; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 25rem), 1fr)); gap: 1rem 2.5rem; }
-li b { display: block; }
-li, .text { color: var(--leise); }
-li b, .text b { color: var(--schrift); }
-.text { max-width: 42rem; }
-.text + .text { margin-top: .7rem; }
-footer { margin-top: 3.5rem; padding-top: 1.25rem; border-top: 1px solid var(--linie); }
+.teil { display: grid; gap: 1.5rem 4rem; border-top: 1px solid var(--linie); padding-block: 3rem; }
+dl > div { padding: .95rem 0; border-top: 1px solid var(--linie); }
+dl > div:first-child { border-top: 0; padding-top: .2rem; }
+dt { font-weight: 600; }
+dd { color: var(--leise); max-width: 44rem; }
+code { font-family: "Cascadia Mono", Consolas, monospace; font-size: .92em; }
+footer { border-top: 1px solid var(--linie); padding-block: 1.5rem 2.5rem; }
+footer .innen { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .5rem 2rem; }
+@media (min-width: 44rem) { .pruefung dl > div { display: grid; grid-template-columns: 14rem minmax(0, 1fr); gap: 1.5rem; } }
+@media (min-width: 62rem) {
+  .einstieg { grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); align-items: start; }
+  .einstieg > div { padding-top: 1.5rem; }
+  .teil { grid-template-columns: 20rem minmax(0, 1fr); }
+}
+@media (max-width: 30rem) { .wege .knopf { width: 100%; } nav a:not(:last-child) { display: none; } }
 </style>
 </head>
 <body>
+<header class="leiste">
+  <div class="innen">
+    <a class="marke" href="./"><svg viewBox="0 0 32 32" width="28" height="28" aria-hidden="true"><rect width="32" height="32" rx="7" fill="#1a7146"/><path d="M9 17l5 5 10-12" fill="none" stroke="#fff" stroke-width="3.5"/></svg>PC-Control</a>
+    <nav aria-label="Seite"><a href="beispiel.html">Beispielbericht</a><a href="https://github.com/Lelandro99/pc-control">Quellcode</a></nav>
+  </div>
+</header>
 <main>
-  <header>
-    <p class="name">PC-Check für Windows 10 und 11</p>
-    <h1>Wie geht es deinem PC?</h1>
-    <p class="einstieg">Eine Datei starten, weniger als eine Minute warten, Bericht lesen. PC-Check prüft Prozessor, Grafikkarte, Arbeitsspeicher und Laufwerke, zeigt, was den PC bremst, und erklärt Schritt für Schritt, was du tun kannst.</p>
-    <p class="wege">
-      <a class="knopf" href="https://github.com/Lelandro99/pc-check/releases/latest/download/pc-check.exe">Herunterladen</a>
-      <a href="beispiel.html">Beispielbericht ansehen</a>
-      <a href="https://github.com/Lelandro99/pc-check">Quelltext</a>
-    </p>
-    <p class="klein">Kostenlos, unter 1 MB, keine Installation.</p>
+  <div class="einstieg innen">
+    <div>
+      <h1>Wie geht es deinem PC?</h1>
+      <p class="vorspann">Eine Datei starten, weniger als eine Minute warten, Bericht lesen. <span class="name">PC-Control</span> prüft Prozessor, Grafikkarte, Arbeitsspeicher und Laufwerke, zeigt, was den PC bremst, und erklärt Schritt für Schritt, was du tun kannst.</p>
+      <p class="wege">
+        <a class="knopf" href="https://github.com/Lelandro99/pc-control/releases/latest/download/pc-control.exe">Herunterladen</a>
+        <a class="knopf zweit" href="beispiel.html">Beispielbericht ansehen</a>
+      </p>
+      <p class="klein">Für Windows 10 und 11. Kostenlos, unter 1 MB, keine Installation.</p>
+    </div>
     <a class="bild" href="beispiel.html">
       <picture>
         <source srcset="bericht-dunkel.png" media="(prefers-color-scheme: dark)">
-        <img src="bericht-hell.png" width="1920" height="1840" alt="Beispielbericht mit der Überschrift „3 Dinge solltest du dir ansehen“, darunter Kacheln je Bereich mit Stufe und Messwert, vom Prozessor bis zum Netzwerk">
+        <img src="bericht-hell.png" width="1680" height="1426" alt="Beispielbericht mit der Überschrift „3 Dinge solltest du dir ansehen“, darunter eine Zeile je Bereich mit Messwert und Stufe, vom Prozessor bis zum Netzwerk">
       </picture>
     </a>
-  </header>
+  </div>
 
-  <h2>Das wird geprüft</h2>
-  <ul>
-    <li><b>Prozessor</b>Kurzer Belastungstest mit nachgeprüften Ergebnissen, erreichter Takt, Drosselung und gemeldete Hardwarefehler</li>
-    <li><b>Grafikkarte und Bildschirme</b>Rechentest auf jeder Karte, Treiber und Bildrate, bei NVIDIA auch Temperatur, Takt, Leistung und PCIe-Anbindung</li>
-    <li><b>Arbeitsspeicher</b>Schneller Mustertest, Tempo, Belegung und ob er mit dem Takt läuft, für den er verkauft wurde</li>
-    <li><b>SSDs und Festplatten</b>Restliche Lebensdauer, Temperatur, Fehler, alle SMART-Werte, Lesetempo und freier Platz</li>
-    <li><b>Abstürze</b>Bluescreens, harte Abschaltungen, Treiber-Neustarts und abgestürzte Programme der letzten 30 Tage</li>
-    <li><b>Windows und Sicherheit</b>Ende der Unterstützung, Updates, Virenschutz, Firewall, Secure Boot und TPM</li>
-    <li><b>Autostart und Treiber</b>Was mit Windows startet und welche Geräte Probleme melden</li>
-    <li><b>Netzwerk und Akku</b>Verbindungstempo und beim Notebook der Verschleiß des Akkus</li>
-  </ul>
+  <section class="teil pruefung innen">
+    <h2>Das wird geprüft</h2>
+    <dl>
+      <div><dt>Prozessor</dt><dd>Kurzer Belastungstest mit nachgeprüften Ergebnissen, erreichter Takt, Drosselung und gemeldete Hardwarefehler</dd></div>
+      <div><dt>Grafikkarte und Bildschirme</dt><dd>Rechentest auf jeder Karte, Treiber und Bildrate, bei NVIDIA auch Temperatur, Takt, Leistung und PCIe-Anbindung</dd></div>
+      <div><dt>Arbeitsspeicher</dt><dd>Schneller Mustertest, Tempo, Belegung und ob er mit dem Takt läuft, für den er verkauft wurde</dd></div>
+      <div><dt>SSDs und Festplatten</dt><dd>Restliche Lebensdauer, Temperatur, Fehler, alle SMART-Werte, Lesetempo und freier Platz</dd></div>
+      <div><dt>Abstürze</dt><dd>Bluescreens, harte Abschaltungen, Treiber-Neustarts und abgestürzte Programme der letzten 30 Tage</dd></div>
+      <div><dt>Windows und Sicherheit</dt><dd>Ende der Unterstützung, Updates, Virenschutz, Firewall, Secure Boot und TPM</dd></div>
+      <div><dt>Autostart und Treiber</dt><dd>Was mit Windows startet und welche Geräte Probleme melden</dd></div>
+      <div><dt>Netzwerk und Akku</dt><dd>Verbindungstempo und beim Notebook der Verschleiß des Akkus</dd></div>
+    </dl>
+  </section>
 
-  <h2>Gut zu wissen</h2>
-  <p class="text"><b>Der PC arbeitet kurz unter Volllast.</b> Die Belastungstests dauern etwa 20 Sekunden, die Lüfter können dabei lauter werden. Im Akkubetrieb oder mit <code>--schnell</code> entfallen sie.</p>
-  <p class="text"><b>Es wird nichts verändert und nichts verschickt.</b> PC-Check liest und misst nur. Der Bericht liegt als Datei neben dem Programm und enthält keine Seriennummern, keinen Nutzernamen und keinen Rechnernamen.</p>
-  <p class="text"><b>Windows warnt beim ersten Start.</b> Das Programm ist neu und nicht signiert, denn ein Zertifikat kostet jedes Jahr Geld. Auf GitHub stehen der Quelltext und die Prüfsumme der Datei.</p>
-  <p class="text"><b>Windows fragt manchmal nach Administratorrechten.</b> Die Gesundheitswerte von SATA-Laufwerken gibt es nur damit. Wer ablehnt, bekommt den Bericht ohne diese Werte.</p>
-
-  <footer class="klein"><p><a href="https://github.com/Lelandro99/pc-check/issues">Fehler melden</a>. Freie Software unter der MIT-Lizenz.</p></footer>
+  <section class="teil innen">
+    <h2>Gut zu wissen</h2>
+    <dl>
+      <div><dt>Der PC arbeitet kurz unter Volllast.</dt><dd>Die Belastungstests dauern etwa 20 Sekunden, die Lüfter können dabei lauter werden. Im Akkubetrieb oder mit <code>--schnell</code> entfallen sie.</dd></div>
+      <div><dt>Es wird nichts verändert und nichts verschickt.</dt><dd><span class="name">PC-Control</span> liest und misst nur. Der Bericht liegt als Datei neben dem Programm und enthält keine Seriennummern, keinen Nutzernamen und keinen Rechnernamen.</dd></div>
+      <div><dt>Windows warnt beim ersten Start.</dt><dd>Das Programm ist neu und nicht signiert, denn ein Zertifikat kostet jedes Jahr Geld. Auf GitHub stehen der Quelltext und die Prüfsumme der Datei.</dd></div>
+      <div><dt>Windows fragt manchmal nach Administratorrechten.</dt><dd>Die Gesundheitswerte von SATA-Laufwerken gibt es nur damit. Wer ablehnt, bekommt den Bericht ohne diese Werte.</dd></div>
+    </dl>
+  </section>
 </main>
+<footer class="klein"><div class="innen"><span>Freie Software unter der MIT-Lizenz.</span><a href="https://github.com/Lelandro99/pc-control/issues">Fehler melden</a></div></footer>
 </body>
 </html>

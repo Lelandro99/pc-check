@@ -606,7 +606,7 @@ fn abschnitt(w: &Werte, liste: &[Befund], b: Bereich) -> String {
 
 fn grenzen(w: &Werte) -> String {
     let mut punkte = vec![
-        "Prozessor-Temperatur und Gehäuselüfter: Ohne eigenen Treiber gibt Windows sie oft nicht her, und PC-Check installiert bewusst keinen.".to_string(),
+        "Prozessor-Temperatur und Gehäuselüfter: Ohne eigenen Treiber gibt Windows sie oft nicht her, und PC-Control installiert bewusst keinen.".to_string(),
         "Arbeitsspeicher: Der kurze Mustertest prüft nur einen Teil. Gründlicher ist die „Windows-Speicherdiagnose“ im Startmenü.".to_string(),
         "Stabilität: Wenige Sekunden Last finden grobe Fehler, keine seltenen.".to_string(),
     ];
@@ -630,7 +630,7 @@ pub fn schreiben(w: &Werte, liste: &[Befund]) -> String {
     let ohne_test = match w.ohne_test {
         Some(OhneTest::Gewuenscht) => "<p class=\"ohne\">Die Belastungstests wurden mit --schnell weggelassen.</p>",
         Some(OhneTest::Akkubetrieb) => {
-            "<p class=\"ohne\">Der PC lief im Akkubetrieb, deshalb fehlen die Belastungstests. Schließe das Netzteil an und starte PC-Check noch einmal.</p>"
+            "<p class=\"ohne\">Der PC lief im Akkubetrieb, deshalb fehlen die Belastungstests. Schließe das Netzteil an und starte PC-Control noch einmal.</p>"
         }
         None => "",
     };
@@ -640,12 +640,12 @@ pub fn schreiben(w: &Werte, liste: &[Befund]) -> String {
     format!(
         "<!doctype html>\n<html lang=\"de\">\n<head>\n<meta charset=\"utf-8\">\n\
          <meta http-equiv=\"Content-Security-Policy\" content=\"default-src 'none'; style-src 'unsafe-inline'; script-src '{SKRIPT_HASH}'\">\n\
-         <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n<title>PC-Check vom {datum}</title>\n\
+         <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n<title>PC-Control vom {datum}</title>\n\
          <style>{stil}</style>\n</head>\n<body>\n<main id=\"oben\">\n{hinweis}\
-         <header class=\"kopf\"><p>PC-Check vom {datum}, {uhr} Uhr</p><h1>{urteil}</h1><p>{kern}</p>{ohne_test}</header>\n\
+         <header class=\"kopf\"><p>PC-Control vom {datum}, {uhr} Uhr</p><h1>{urteil}</h1><p>{kern}</p>{ohne_test}</header>\n\
          <nav aria-label=\"Übersicht\"><ul class=\"kacheln\">{kacheln}</ul></nav>\n\
          {abschnitte}\n{grenzen}\n<footer><p>In diesem Bericht stehen keine Seriennummern, kein Nutzername und kein Rechnername. Die Namen deiner Programme stehen drin, schau also kurz drüber, bevor du ihn weitergibst.</p>\
-         <p>Erstellt mit PC-Check {version}. Das Programm liest und misst nur und hat nichts verändert.</p></footer>\n</main>\n<script>{SKRIPT}</script>\n</body>\n</html>\n",
+         <p>Erstellt mit PC-Control {version}. Das Programm liest und misst nur und hat nichts verändert.</p></footer>\n</main>\n<script>{SKRIPT}</script>\n</body>\n</html>\n",
         datum = zeit::datum(w.zeit),
         uhr = zeit::uhrzeit(w.zeit),
         urteil = html(&urteil(liste)),

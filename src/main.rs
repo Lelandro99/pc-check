@@ -1,4 +1,4 @@
-//! PC-Check: prüft einen Windows-PC und schreibt einen verständlichen Bericht.
+//! PC-Control: prüft einen Windows-PC und schreibt einen verständlichen Bericht.
 
 mod beispiel;
 mod belastung;
@@ -33,10 +33,10 @@ use windows_sys::Win32::UI::Shell::ShellExecuteW;
 use windows_sys::Win32::UI::WindowsAndMessaging::SW_SHOWNORMAL;
 
 const HILFE: &str = "\
-PC-Check prüft diesen PC und schreibt einen Bericht als HTML-Datei.
+PC-Control prüft diesen PC und schreibt einen Bericht als HTML-Datei.
 Das Programm liest nur, es verändert nichts und schickt nichts ins Internet.
 
-Aufruf: pc-check [Angaben]
+Aufruf: pc-control [Angaben]
 
   --schnell         ohne Belastungstests, dafür in wenigen Sekunden fertig
   --ohne-admin      nicht nach Administratorrechten fragen
@@ -141,7 +141,7 @@ fn speichern(ziel: Option<&Path>, zeitpunkt: i64, seite: &str) -> Result<PathBuf
     for ordner in neben.into_iter().chain([std::env::temp_dir()]) {
         for n in 1..100 {
             let zusatz = if n == 1 { String::new() } else { format!("_{n}") };
-            let pfad = ordner.join(format!("PC-Check_{}{zusatz}.html", zeit::dateiname(zeitpunkt)));
+            let pfad = ordner.join(format!("PC-Control_{}{zusatz}.html", zeit::dateiname(zeitpunkt)));
             match File::create_new(&pfad).and_then(|mut d| d.write_all(seite.as_bytes())) {
                 Ok(()) => return Ok(pfad),
                 Err(f) if f.kind() == std::io::ErrorKind::AlreadyExists => {}
@@ -177,7 +177,7 @@ fn ausfuehren(a: Angaben) -> Result<(), String> {
         println!("{HILFE}");
         return Ok(());
     }
-    println!("PC-Check {}\n", env!("CARGO_PKG_VERSION"));
+    println!("PC-Control {}\n", env!("CARGO_PKG_VERSION"));
     let w = if a.beispiel {
         beispiel::werte()
     } else {

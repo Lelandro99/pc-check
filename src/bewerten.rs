@@ -85,7 +85,7 @@ pub fn warum_unbekannt(l: &Laufwerk, ohne_rechte: bool) -> &'static str {
     } else if l.virtuell {
         "Das ist ein virtuelles Laufwerk, es hat keine eigenen Gesundheitswerte."
     } else if ohne_rechte {
-        "Dafür verlangt Windows Administratorrechte. Starte PC-Check noch einmal und bestätige die Abfrage."
+        "Dafür verlangt Windows Administratorrechte. Starte PC-Control noch einmal und bestätige die Abfrage."
     } else {
         "Das Laufwerk gibt keine Werte heraus. Das kommt zum Beispiel bei RAID vor."
     }
@@ -191,7 +191,7 @@ fn prozessor(w: &Werte, b: &mut Vec<Befund>) {
             b.push(befund(Kritisch, P, titel, text, &rat::RECHENFEHLER));
         }
         if t.abgebrochen {
-            let text = "PC-Check hat die Belastungstests abgebrochen, damit nichts Schaden nimmt.";
+            let text = "PC-Control hat die Belastungstests abgebrochen, damit nichts Schaden nimmt.";
             b.push(befund(Kritisch, P, "Der Prozessor wurde kritisch heiß", text, &rat::ZU_HEISS));
         } else if let Waerme::Gemessen { hoechst, .. } = t.waerme
             && hoechst >= 95
@@ -279,7 +279,7 @@ fn speicher(w: &Werte, b: &mut Vec<Befund>) {
             b.push(befund(Tipp, S, titel, "Für Browser und Spiele sind heute 16 GB sinnvoll.", &rat::WENIG_RAM));
         } else if belegt >= 90 {
             let titel = format!("Arbeitsspeicher ist zu {belegt} % belegt");
-            b.push(befund(Tipp, S, titel, "Gemessen beim Start von PC-Check.", &rat::RAM_BELEGT));
+            b.push(befund(Tipp, S, titel, "Gemessen beim Start von PC-Control.", &rat::RAM_BELEGT));
         }
     }
 }
@@ -309,7 +309,7 @@ fn grafik(w: &Werte, b: &mut Vec<Befund>) {
             }
         }
         if test.is_some_and(|t| t.abgebrochen) {
-            let text = "PC-Check hat den Test abgebrochen, damit nichts Schaden nimmt.";
+            let text = "PC-Control hat den Test abgebrochen, damit nichts Schaden nimmt.";
             b.push(befund(Kritisch, G, format!("{name} wurde kritisch heiß"), text, &rat::GRAFIK_HEISS));
         } else if let Some(t) = g.temperatur.filter(|t| *t >= 85) {
             b.push(befund(Warnung, G, format!("Grafikkarte ist mit {t} °C sehr heiß"), name.clone(), &rat::GRAFIK_HEISS));
@@ -413,7 +413,7 @@ fn windows(w: &Werte, b: &mut Vec<Befund>) {
         if w.zeit > ende + TAG / 2 {
             let mut text = format!("Die Updates für diese Fassung endeten am {tag}.");
             if build(w) == Some(19045) {
-                text += " Mit dem ESU-Programm kann der PC trotzdem noch Sicherheitsupdates bekommen, das sieht PC-Check nicht.";
+                text += " Mit dem ESU-Programm kann der PC trotzdem noch Sicherheitsupdates bekommen, das sieht PC-Control nicht.";
             }
             b.push(befund(Warnung, W, "Diese Windows-Fassung ist ausgelaufen", text, &rat::WINDOWS_ENDE));
         } else if ende - w.zeit < 180 * TAG {

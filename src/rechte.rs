@@ -70,7 +70,7 @@ pub fn direkt() -> Ergebnis {
 
 fn pfad(kennung: &str) -> Option<String> {
     let gueltig = !kennung.is_empty() && kennung.len() <= 40 && kennung.chars().all(|z| z.is_ascii_digit() || z == '-');
-    gueltig.then(|| format!(r"\\.\pipe\pc-check-{kennung}"))
+    gueltig.then(|| format!(r"\\.\pipe\pc-control-{kennung}"))
 }
 
 fn breit(text: impl AsRef<std::ffi::OsStr>) -> Vec<u16> {
